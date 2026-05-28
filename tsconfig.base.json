@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "baseUrl": ".",
+    "paths": {
+      "@op/config": ["packages/config/src/index.ts"],
+      "@op/database": ["packages/database/src/index.ts"],
+      "@op/types": ["packages/types/src/index.ts"],
+      "@op/ui": ["packages/ui/src/index.ts"],
+      "@op/utils": ["packages/utils/src/index.ts"],
+      "@op/ai-agent": ["services/ai-agent/src/index.ts"],
+      "@op/maps": ["services/maps/src/index.ts"],
+      "@op/whatsapp": ["services/whatsapp/src/index.ts"]
+    }
+  }
+}

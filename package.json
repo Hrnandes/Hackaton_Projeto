@@ -1,0 +1,27 @@
+{
+  "name": "op-distribuidora",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "test": "turbo test",
+    "libs:build": "turbo build --filter=./packages/* --filter=./services/*",
+    "db:generate": "pnpm --filter @op/database prisma:generate",
+    "db:migrate": "pnpm --filter @op/database prisma:migrate",
+    "db:seed": "pnpm --filter @op/database prisma:seed",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.18.0",
+    "@types/node": "^22.10.7",
+    "eslint": "^9.18.0",
+    "prettier": "^3.4.2",
+    "turbo": "^2.3.3",
+    "typescript-eslint": "^8.20.0",
+    "typescript": "^5.7.3"
+  }
+}
