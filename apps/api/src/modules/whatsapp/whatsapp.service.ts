@@ -2,8 +2,10 @@ import { BadRequestException, ForbiddenException, Inject, Injectable } from '@ne
 import { normalizePhone } from '@op/utils';
 import { WhatsAppCloudClient } from '@op/whatsapp';
 import type { AuthUser } from '@op/types';
+import type { Prisma } from '@op/database';
 import { AuditService } from '../../common/audit.service.js';
 import { PrismaService } from '../../common/prisma.service.js';
+import { toPrismaJson } from '../../common/prisma-json.js';
 import { WHATSAPP_CLIENT } from '../../integrations/integrations.module.js';
 import { AiService } from '../ai/ai.service.js';
 
@@ -31,24 +33,19 @@ export class WhatsAppService {
         orderBy: { updatedAt: 'desc' },
       });
       conversation ??= await this.prisma.whatsAppConversation.create({
-        data: {
-          phone,
-          customerId: customer?.id,
-          status: 'OPEN',
-          lastMessageAt: new Date(),
-        },
+        data: this.createConversationData(phone, customer?.id),
       });
 
       await this.prisma.whatsAppMessage.create({
         data: {
           conversationId: conversation.id,
           direction: 'INBOUND',
-          senderName: message.senderName,
           phone,
           messageType: this.toMessageType(message.type),
           content: message.text,
-          whatsappMessageId: message.messageId,
-          metadata: message.raw as object,
+          ...(message.senderName ? { senderName: message.senderName } : {}),
+          ...(message.messageId ? { whatsappMessageId: message.messageId } : {}),
+          metadata: toPrismaJson(message.raw),
         },
       });
 
@@ -98,9 +95,15 @@ export class WhatsAppService {
     return { data: { processed } };
   }
 
-  async sendMessage(input: { phone: string; text: string; conversationId?: string | null }, user: AuthUser) {
+  async sendMessage(
+    input: { phone: string; text: string; conversationId?: string | null | undefined },
+    user: AuthUser,
+  ) {
     const phone = normalizePhone(input.phone);
-    const conversation = await this.getOrCreateConversation(phone, input.conversationId ?? undefined);
+    const conversation = await this.getOrCreateConversation(
+      phone,
+      input.conversationId ?? undefined,
+    );
     const result = await this.client.sendText(phone, input.text);
     const message = await this.prisma.whatsAppMessage.create({
       data: {
@@ -111,7 +114,7 @@ export class WhatsAppService {
         messageType: 'TEXT',
         content: input.text,
         whatsappMessageId: result.id,
-        metadata: result.raw as object,
+        metadata: toPrismaJson(result.raw),
       },
     });
     await this.prisma.whatsAppConversation.update({
@@ -130,8 +133,16 @@ export class WhatsAppService {
 
   async sendTemplate(input: any, user: AuthUser) {
     const phone = normalizePhone(input.phone);
-    const conversation = await this.getOrCreateConversation(phone, input.conversationId ?? undefined);
-    const result = await this.client.sendTemplate(phone, input.templateName, input.languageCode, input.variables);
+    const conversation = await this.getOrCreateConversation(
+      phone,
+      input.conversationId ?? undefined,
+    );
+    const result = await this.client.sendTemplate(
+      phone,
+      input.templateName,
+      input.languageCode,
+      input.variables,
+    );
     const message = await this.prisma.whatsAppMessage.create({
       data: {
         conversationId: conversation.id,
@@ -141,7 +152,7 @@ export class WhatsAppService {
         messageType: 'TEMPLATE',
         content: input.templateName,
         whatsappMessageId: result.id,
-        metadata: { variables: input.variables, raw: result.raw },
+        metadata: toPrismaJson({ variables: input.variables, raw: result.raw ?? null }),
       },
     });
     await this.audit.log({
@@ -203,7 +214,9 @@ export class WhatsAppService {
 
   private async getOrCreateConversation(phone: string, conversationId?: string) {
     if (conversationId) {
-      const conversation = await this.prisma.whatsAppConversation.findUnique({ where: { id: conversationId } });
+      const conversation = await this.prisma.whatsAppConversation.findUnique({
+        where: { id: conversationId },
+      });
       if (!conversation) throw new BadRequestException('Conversa nao encontrada.');
       return conversation;
     }
@@ -214,9 +227,21 @@ export class WhatsAppService {
         orderBy: { updatedAt: 'desc' },
       })) ??
       (await this.prisma.whatsAppConversation.create({
-        data: { phone, customerId: customer?.id, status: 'OPEN', lastMessageAt: new Date() },
+        data: this.createConversationData(phone, customer?.id),
       }))
     );
+  }
+
+  private createConversationData(
+    phone: string,
+    customerId?: string | null,
+  ): Prisma.WhatsAppConversationUncheckedCreateInput {
+    return {
+      phone,
+      status: 'OPEN',
+      lastMessageAt: new Date(),
+      ...(customerId ? { customerId } : {}),
+    };
   }
 
   private toMessageType(type: string): 'TEXT' | 'IMAGE' | 'AUDIO' | 'DOCUMENT' | 'INTERACTIVE' {

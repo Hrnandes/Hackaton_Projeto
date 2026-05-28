@@ -15,14 +15,46 @@ export default async function DashboardPage() {
         description="Visao executiva da distribuicao: vendas, pedidos, estoque, clientes e WhatsApp."
       />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <MoneyCard title="Faturamento do mes" value={data.monthlyRevenue} hint="Pedidos entregues no periodo" />
-        <MetricCard title="Pedidos pendentes" value={data.pendingOrders} hint="Enviados, aprovados e em separacao" />
-        <MetricCard title="Pedidos entregues" value={data.deliveredOrders} hint="Entregas confirmadas no mes" />
-        <MetricCard title="Clientes ativos" value={data.activeCustomers} hint="Carteira com status ativo" />
-        <MetricCard title="Clientes inativos" value={data.inactiveCustomers} hint="Sem compra recente ou inativos" />
-        <MetricCard title="Estoque baixo" value={data.lowStockProducts} hint="Produtos abaixo do minimo" />
-        <MetricCard title="WhatsApp aberto" value={data.openWhatsApp} hint="Conversas abertas ou aguardando agente" />
-        <MoneyCard title="Ticket medio" value={data.averageTicket} hint="Media dos pedidos entregues" />
+        <MoneyCard
+          title="Faturamento do mes"
+          value={data.monthlyRevenue}
+          hint="Pedidos entregues no periodo"
+        />
+        <MetricCard
+          title="Pedidos pendentes"
+          value={data.pendingOrders}
+          hint="Enviados, aprovados e em separacao"
+        />
+        <MetricCard
+          title="Pedidos entregues"
+          value={data.deliveredOrders}
+          hint="Entregas confirmadas no mes"
+        />
+        <MetricCard
+          title="Clientes ativos"
+          value={data.activeCustomers}
+          hint="Carteira com status ativo"
+        />
+        <MetricCard
+          title="Clientes inativos"
+          value={data.inactiveCustomers}
+          hint="Sem compra recente ou inativos"
+        />
+        <MetricCard
+          title="Estoque baixo"
+          value={data.lowStockProducts}
+          hint="Produtos abaixo do minimo"
+        />
+        <MetricCard
+          title="WhatsApp aberto"
+          value={data.openWhatsApp}
+          hint="Conversas abertas ou aguardando agente"
+        />
+        <MoneyCard
+          title="Ticket medio"
+          value={data.averageTicket}
+          hint="Media dos pedidos entregues"
+        />
       </div>
       <DashboardCharts />
     </div>

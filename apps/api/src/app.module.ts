@@ -18,10 +18,11 @@ import { RoutesModule } from './modules/routes/routes.module.js';
 import { DashboardModule } from './modules/dashboard/dashboard.module.js';
 import { WhatsAppModule } from './modules/whatsapp/whatsapp.module.js';
 import { AiModule } from './modules/ai/ai.module.js';
+import { HealthController } from './health.controller.js';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({ envFilePath: ['.env', '../../.env'], isGlobal: true }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
     CommonModule,
     IntegrationsModule,
@@ -43,5 +44,6 @@ import { AiModule } from './modules/ai/ai.module.js';
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
   ],
+  controllers: [HealthController],
 })
 export class AppModule {}

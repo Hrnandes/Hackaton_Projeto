@@ -17,6 +17,14 @@ Sistema full-stack para gestao de distribuicao de paes e salgados congelados.
 
 ## Setup rapido
 
+Para rodar automaticamente em modo local:
+
+- Windows: execute `run.bat` ou `.\run.ps1`.
+- Linux/macOS: execute `sh run.sh`.
+- Pelo terminal: execute `pnpm run:local`.
+
+O executor instala dependencias quando necessario, gera o Prisma Client, compila os pacotes compartilhados, sobe API e Web, valida os endpoints locais e abre `http://localhost:3000/dashboard`.
+
 1. Instale pnpm 9+.
 2. Copie `.env.example` para `.env` e preencha `DATABASE_URL` e `DIRECT_URL`.
 3. Copie os `.env.example` de `apps/api`, `apps/web` e `apps/mobile`.

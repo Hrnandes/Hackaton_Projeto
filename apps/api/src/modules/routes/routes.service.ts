@@ -1,5 +1,6 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@op/types';
+import { routeScope } from '../../common/access-scope.js';
 import { PrismaService } from '../../common/prisma.service.js';
 
 @Injectable()
@@ -13,7 +14,10 @@ export class RoutesService {
         ...(query.sellerId ? { sellerId: query.sellerId } : {}),
         ...(query.status ? { status: query.status as any } : {}),
       },
-      include: { seller: true, stops: { include: { customer: true }, orderBy: { sequence: 'asc' } } },
+      include: {
+        seller: true,
+        stops: { include: { customer: true }, orderBy: { sequence: 'asc' } },
+      },
       orderBy: { date: 'desc' },
     });
     return { data };
@@ -40,7 +44,10 @@ export class RoutesService {
     await this.ensureAccess(id, user);
     const data = await this.prisma.route.findUnique({
       where: { id },
-      include: { seller: true, stops: { include: { customer: true }, orderBy: { sequence: 'asc' } } },
+      include: {
+        seller: true,
+        stops: { include: { customer: true }, orderBy: { sequence: 'asc' } },
+      },
     });
     return { data };
   }
@@ -53,21 +60,25 @@ export class RoutesService {
 
   async addStop(routeId: string, input: any, user: AuthUser) {
     await this.ensureAccess(routeId, user);
-    const data = await this.prisma.routeStop.create({ data: { ...input, routeId }, include: { customer: true } });
+    const data = await this.prisma.routeStop.create({
+      data: { ...input, routeId },
+      include: { customer: true },
+    });
     return { data };
   }
 
   async updateStop(routeId: string, stopId: string, input: any, user: AuthUser) {
     await this.ensureAccess(routeId, user);
-    const data = await this.prisma.routeStop.update({ where: { id: stopId }, data: input, include: { customer: true } });
+    const data = await this.prisma.routeStop.update({
+      where: { id: stopId },
+      data: input,
+      include: { customer: true },
+    });
     return { data };
   }
 
   private scope(user: AuthUser) {
-    if (user.role === 'ADMIN') return {};
-    if (user.role === 'VENDEDOR') return { sellerId: user.id };
-    if (user.role === 'GESTOR') return { seller: { region: user.region ?? undefined } };
-    return { id: '__deny__' };
+    return routeScope(user);
   }
 
   private async ensureAccess(id: string, user: AuthUser) {

@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '@op/database';
+import { optionalPrismaJson } from './prisma-json.js';
 import { PrismaService } from './prisma.service.js';
 
 @Injectable()
@@ -13,15 +15,19 @@ export class AuditService {
     oldValue?: unknown;
     newValue?: unknown;
   }) {
+    const data: Prisma.AuditLogUncheckedCreateInput = {
+      action: input.action,
+      entity: input.entity,
+      entityId: input.entityId,
+    };
+    if (input.userId !== undefined) data.userId = input.userId;
+    const oldValue = optionalPrismaJson(input.oldValue);
+    const newValue = optionalPrismaJson(input.newValue);
+    if (oldValue !== undefined) data.oldValue = oldValue;
+    if (newValue !== undefined) data.newValue = newValue;
+
     await this.prisma.auditLog.create({
-      data: {
-        userId: input.userId,
-        action: input.action,
-        entity: input.entity,
-        entityId: input.entityId,
-        oldValue: input.oldValue as object,
-        newValue: input.newValue as object,
-      },
+      data,
     });
   }
 }

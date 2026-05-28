@@ -1,6 +1,14 @@
 import { Card } from '@op/ui';
 
-export function MetricCard({ title, value, hint }: { title: string; value: string | number; hint?: string }) {
+export function MetricCard({
+  title,
+  value,
+  hint,
+}: {
+  title: string;
+  value: string | number;
+  hint?: string | undefined;
+}) {
   return (
     <Card className="animate-rise-in overflow-hidden">
       <p className="text-sm font-semibold text-slate-500">{title}</p>

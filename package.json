@@ -9,6 +9,8 @@
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
     "test": "turbo test",
+    "verify": "pnpm typecheck && pnpm lint && pnpm test",
+    "run:local": "node scripts/run.mjs",
     "libs:build": "turbo build --filter=./packages/* --filter=./services/*",
     "db:generate": "pnpm --filter @op/database prisma:generate",
     "db:migrate": "pnpm --filter @op/database prisma:migrate",

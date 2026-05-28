@@ -1,10 +1,10 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export type WhatsAppClientConfig = {
-  accessToken?: string;
-  phoneNumberId?: string;
-  verifyToken?: string;
-  appSecret?: string;
+  accessToken?: string | undefined;
+  phoneNumberId?: string | undefined;
+  verifyToken?: string | undefined;
+  appSecret?: string | undefined;
   mock?: boolean;
 };
 
@@ -30,7 +30,11 @@ export class WhatsAppCloudClient {
 
   constructor(private readonly config: WhatsAppClientConfig) {}
 
-  verifyWebhook(mode: string | undefined, token: string | undefined, challenge: string | undefined) {
+  verifyWebhook(
+    mode: string | undefined,
+    token: string | undefined,
+    challenge: string | undefined,
+  ) {
     if (mode !== 'subscribe') return null;
     if (!this.config.verifyToken || token !== this.config.verifyToken) return null;
     return challenge ?? null;
@@ -39,6 +43,8 @@ export class WhatsAppCloudClient {
   validateSignature(rawBody: string, signatureHeader?: string | string[]) {
     if (!this.config.appSecret || !signatureHeader) return true;
     const signature = Array.isArray(signatureHeader) ? signatureHeader[0] : signatureHeader;
+    if (!signature) return false;
+
     const expected = `sha256=${createHmac('sha256', this.config.appSecret).update(rawBody).digest('hex')}`;
     const left = Buffer.from(signature);
     const right = Buffer.from(expected);

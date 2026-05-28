@@ -1,3 +1,5 @@
+'use client';
+
 import type { ComponentProps, ReactNode } from 'react';
 
 export function cn(...values: Array<string | false | null | undefined>) {

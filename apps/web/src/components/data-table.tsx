@@ -1,9 +1,9 @@
 import { EmptyState } from '@op/ui';
-import type { ReactNode } from 'react';
+import type * as React from 'react';
 
 export type DataTableColumn<T> = {
   header: string;
-  cell: (row: T) => ReactNode;
+  cell: (row: T) => React.ReactNode;
 };
 
 export function DataTable<T extends { id?: string }>({

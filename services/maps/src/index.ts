@@ -1,7 +1,7 @@
 import type { HeatmapPoint } from '@op/types';
 
 export type MapsConfig = {
-  apiKey?: string;
+  apiKey?: string | undefined;
   mock?: boolean;
 };
 

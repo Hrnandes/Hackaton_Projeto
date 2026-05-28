@@ -37,8 +37,8 @@ export type AgentContext = {
 };
 
 export type AiAgentConfig = {
-  apiKey?: string;
-  model?: string;
+  apiKey?: string | undefined;
+  model?: string | undefined;
   mock?: boolean;
 };
 
@@ -48,7 +48,7 @@ export class CustomerServiceAgent {
   async respond(input: {
     message: string;
     phone: string;
-    conversationId?: string;
+    conversationId?: string | undefined;
     context?: AgentContext;
   }): Promise<AgentResponse> {
     const guardrail = this.guardrail(input.message, input.context);
@@ -118,8 +118,9 @@ export class CustomerServiceAgent {
 
     const outputText =
       payload.output_text ??
-      payload.output?.flatMap((item: any) => item.content ?? [])?.find((item: any) => item.type === 'output_text')
-        ?.text;
+      payload.output
+        ?.flatMap((item: any) => item.content ?? [])
+        ?.find((item: any) => item.type === 'output_text')?.text;
     const parsed = agentResponseSchema.parse(JSON.parse(outputText));
     if (parsed.confidence < 0.75) {
       return {
@@ -132,8 +133,10 @@ export class CustomerServiceAgent {
   }
 
   suggestNextAction(context: AgentContext): string[] {
-    if (!context.customer) return ['Vincular telefone a um cliente ou encaminhar para suporte humano.'];
-    if (!context.recentOrders?.length) return ['Oferecer mix inicial de paes e salgados mais vendidos.'];
+    if (!context.customer)
+      return ['Vincular telefone a um cliente ou encaminhar para suporte humano.'];
+    if (!context.recentOrders?.length)
+      return ['Oferecer mix inicial de paes e salgados mais vendidos.'];
     return ['Sugerir reposicao baseada nos ultimos pedidos.', 'Confirmar melhor data de entrega.'];
   }
 
@@ -161,7 +164,8 @@ export class CustomerServiceAgent {
     ];
     if (sensitiveTerms.some((term) => lower.includes(term))) {
       return {
-        reply: 'Entendi. Para cuidar disso com seguranca, vou encaminhar sua conversa para um atendente humano.',
+        reply:
+          'Entendi. Para cuidar disso com seguranca, vou encaminhar sua conversa para um atendente humano.',
         intent: lower.includes('financeiro') || lower.includes('boleto') ? 'financeiro' : 'humano',
         confidence: 0.96,
         shouldEscalate: true,
@@ -208,7 +212,10 @@ export class CustomerServiceAgent {
         };
       }
       const list = products
-        .map((product) => `${product.name}: R$ ${product.salePrice.toFixed(2)} (${product.availableQuantity} disp.)`)
+        .map(
+          (product) =>
+            `${product.name}: R$ ${product.salePrice.toFixed(2)} (${product.availableQuantity} disp.)`,
+        )
         .join('; ');
       return {
         reply: `Temos estas opcoes disponiveis agora: ${list}. Posso ajudar a montar uma sugestao de reposicao?`,
@@ -220,7 +227,8 @@ export class CustomerServiceAgent {
       };
     }
     return {
-      reply: 'Posso ajudar com produtos, pedidos, prazos e reposicao. Para informacoes comerciais especificas, consulto nosso sistema antes de responder.',
+      reply:
+        'Posso ajudar com produtos, pedidos, prazos e reposicao. Para informacoes comerciais especificas, consulto nosso sistema antes de responder.',
       intent: 'outro',
       confidence: 0.8,
       shouldEscalate: false,

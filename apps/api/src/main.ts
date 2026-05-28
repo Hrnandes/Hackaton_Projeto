@@ -1,7 +1,6 @@
 import 'reflect-metadata';
 import helmet from 'helmet';
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module.js';
 
 async function bootstrap() {
@@ -11,12 +10,6 @@ async function bootstrap() {
     origin: process.env.APP_URL?.split(',') ?? ['http://localhost:3000'],
     credentials: true,
   });
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      transform: true,
-    }),
-  );
   await app.listen(process.env.PORT ? Number(process.env.PORT) : 3333);
 }
 

@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import {
   Bot,
-  Boxes,
   Building2,
   ChartNoAxesCombined,
   ClipboardList,
@@ -39,7 +38,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             OP
           </div>
           <div>
-            <p className="text-sm font-black uppercase tracking-[0.24em] text-slate-950">Distribuidora</p>
+            <p className="text-sm font-black uppercase tracking-[0.24em] text-slate-950">
+              Distribuidora
+            </p>
             <p className="text-xs text-slate-500">Paes e salgados congelados</p>
           </div>
         </Link>
@@ -60,10 +61,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-20 border-b border-oven/10 bg-dough/80 px-4 py-3 backdrop-blur-xl lg:px-8">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.24em] text-oven">Operacao comercial</p>
+              <p className="text-xs font-bold uppercase tracking-[0.24em] text-oven">
+                Operacao comercial
+              </p>
               <p className="text-sm text-slate-500">Timezone America/Sao_Paulo, moeda BRL.</p>
             </div>
-            <div className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-dough">admin@op.local</div>
+            <div className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-dough">
+              admin@op.local
+            </div>
           </div>
         </header>
         <main className="mx-auto max-w-7xl px-4 py-8 lg:px-8">{children}</main>

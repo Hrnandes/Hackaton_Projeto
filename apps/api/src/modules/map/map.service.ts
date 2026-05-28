@@ -30,7 +30,11 @@ export class MapService {
 
   async updatePin(id: string, input: any, user: AuthUser) {
     await this.ensurePinAccess(id, user);
-    const data = await this.prisma.mapPin.update({ where: { id }, data: input, include: { customer: true } });
+    const data = await this.prisma.mapPin.update({
+      where: { id },
+      data: input,
+      include: { customer: true },
+    });
     return { data };
   }
 
@@ -63,7 +67,9 @@ export class MapService {
     const data = customers
       .map((customer) => {
         const totalPurchased = customer.orders.reduce((sum, order) => sum + Number(order.total), 0);
-        const lastPurchaseAt = customer.orders.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0]?.createdAt;
+        const lastPurchaseAt = customer.orders.sort(
+          (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+        )[0]?.createdAt;
         return {
           latitude: Number(customer.latitude),
           longitude: Number(customer.longitude),
@@ -71,7 +77,7 @@ export class MapService {
             totalPurchased,
             orderCount: customer.orders.length,
             visitCount: customer.visits.length,
-            lastPurchaseAt,
+            ...(lastPurchaseAt ? { lastPurchaseAt } : {}),
           }),
         };
       })

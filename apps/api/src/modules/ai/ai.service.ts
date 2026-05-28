@@ -11,18 +11,25 @@ export class AiService {
     @Inject(AI_AGENT) private readonly agent: CustomerServiceAgent,
   ) {}
 
-  async customerService(input: { phone: string; message: string; conversationId?: string | null }, user?: AuthUser) {
-    const context = await this.buildContext({ phone: input.phone, conversationId: input.conversationId ?? undefined });
+  async customerService(
+    input: { phone: string; message: string; conversationId?: string | null | undefined },
+    user?: AuthUser,
+  ) {
+    const conversationId = input.conversationId ?? undefined;
+    const context = await this.buildContext({
+      phone: input.phone,
+      ...(conversationId ? { conversationId } : {}),
+    });
     const response = await this.agent.respond({
       phone: input.phone,
       message: input.message,
-      conversationId: input.conversationId ?? undefined,
+      ...(conversationId ? { conversationId } : {}),
       context,
     });
-    if (input.conversationId) {
+    if (conversationId) {
       await this.prisma.aiAgentLog.create({
         data: {
-          conversationId: input.conversationId,
+          conversationId,
           input: input.message,
           output: response.reply,
           intent: response.intent,
@@ -33,8 +40,11 @@ export class AiService {
       });
       if (response.shouldEscalate) {
         await this.prisma.whatsAppConversation.update({
-          where: { id: input.conversationId },
-          data: { status: 'WAITING_AGENT', assignedUserId: user?.id },
+          where: { id: conversationId },
+          data: {
+            status: 'WAITING_AGENT',
+            ...(user?.id ? { assignedUserId: user.id } : {}),
+          },
         });
       }
     }
@@ -72,9 +82,17 @@ export class AiService {
         productId: product.id,
         name: product.name,
         suggestedQuantity:
-          Math.max(1, Math.round((items.find((item) => item.productId === product.id)?._sum.quantity ?? 4) / 2)) || 1,
+          Math.max(
+            1,
+            Math.round(
+              (items.find((item) => item.productId === product.id)?._sum.quantity ?? 4) / 2,
+            ),
+          ) || 1,
         unitPrice: Number(product.salePrice),
-        availableQuantity: product.stocks.reduce((sum, stock) => sum + stock.quantity - stock.reservedQuantity, 0),
+        availableQuantity: product.stocks.reduce(
+          (sum, stock) => sum + stock.quantity - stock.reservedQuantity,
+          0,
+        ),
       })),
     };
   }
@@ -82,7 +100,7 @@ export class AiService {
   async buildContext(input: {
     phone?: string;
     customerId?: string;
-    conversationId?: string;
+    conversationId?: string | undefined;
   }): Promise<AgentContext> {
     const customer =
       input.customerId != null
@@ -124,7 +142,10 @@ export class AiService {
         id: product.id,
         name: product.name,
         salePrice: Number(product.salePrice),
-        availableQuantity: product.stocks.reduce((sum, stock) => sum + stock.quantity - stock.reservedQuantity, 0),
+        availableQuantity: product.stocks.reduce(
+          (sum, stock) => sum + stock.quantity - stock.reservedQuantity,
+          0,
+        ),
       })),
       recentOrders: recentOrders.map((order) => ({
         id: order.id,
